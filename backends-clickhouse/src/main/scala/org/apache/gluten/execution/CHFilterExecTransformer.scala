@@ -16,7 +16,7 @@
  */
 package org.apache.gluten.execution
 
-import org.apache.gluten.expression.CHFlattenedExpression
+import org.apache.gluten.expression.FlattenedAnd
 
 import org.apache.spark.sql.catalyst.expressions.{And, Expression, ExprId, IsNotNull}
 import org.apache.spark.sql.execution.SparkPlan
@@ -51,7 +51,7 @@ case class FilterExecTransformer(condition: Expression, child: SparkPlan)
   override protected def withNewChildInternal(newChild: SparkPlan): FilterExecTransformer =
     copy(child = newChild)
   override protected val notNullAttributes: Seq[ExprId] = condition match {
-    case s: CHFlattenedExpression =>
+    case s: FlattenedAnd =>
       val (notNullPreds, _) = s.children.partition {
         case IsNotNull(a) => isNullIntolerant(a) && a.references.subsetOf(child.outputSet)
         case _ => false
